@@ -1,24 +1,12 @@
-// Estado inicial con los ejemplos de tu libreta y cotizaciones reales
+// Estado inicial completamente vacío para que cada usuario cargue sus propios datos
 const DEFAULT_STATE = {
   theme: 'light',
   userName: 'Usuario Financierito',
-  sueldo: 850000,
-  pagos: [
-    { id: 1, nombre: 'Celu', monto: 50000, actual: 10, total: 12, frecuencia: 'Mensual' },
-    { id: 2, nombre: 'Adidas', monto: 30000, actual: 3, total: 3, frecuencia: 'Mensual' },
-    { id: 3, nombre: 'Naranja', monto: 150000, actual: 5, total: 9, frecuencia: 'Mensual' }
-  ],
-  notas: [
-    { id: 1, titulo: 'Fondo de emergencia / Ahorro', monto: 200000, origen: 'ahorro' },
-    { id: 2, titulo: 'Compra futura zapatillas', monto: 95000, origen: 'libre' }
-  ],
-  recordatorios: [
-    { id: 1, titulo: 'Vence Tarjeta Naranja', fecha: '2026-12-10' },
-    { id: 2, titulo: 'Cuota Celu', fecha: '2026-12-15' }
-  ],
-  feedback: [
-    { id: 1, texto: '¡Bienvenido a Financierito! Dejá acá tus ideas o sugerencias.' }
-  ],
+  sueldo: 0,
+  pagos: [],
+  notas: [],
+  recordatorios: [],
+  feedback: [],
   cotizaciones: {
     oficial: { compra: 1580, venta: 1630, trend: 'Hoy' },
     blue: { compra: 1660, venta: 1680, trend: 'Hoy' },
@@ -169,7 +157,7 @@ function toggleForm(formId) {
 
 // MODAL SUELDO
 function openSueldoModal() {
-  document.getElementById('input-sueldo').value = state.sueldo;
+  document.getElementById('input-sueldo').value = state.sueldo || '';
   document.getElementById('modal-sueldo').classList.remove('hidden');
 }
 
@@ -383,7 +371,7 @@ function addFeedback(e) {
 }
 
 function resetDemoData() {
-  if (confirm('¿Querés restaurar los datos iniciales de ejemplo?')) {
+  if (confirm('¿Querés vaciar y reiniciar todos los datos de Financierito?')) {
     state = structuredClone(DEFAULT_STATE);
     currentCalIndex = 0;
     saveState();
@@ -417,7 +405,7 @@ function renderAll() {
           <span>${formatARS(p.monto)}</span>
         </div>
       `).join('')
-    : '<p class="muted-note">¡No tenés cuotas pendientes este mes!</p>';
+    : '<p class="muted-note">Todavía no cargaste cuotas o pagos.</p>';
 
   // Mini calendario semanal (arrancando Martes 01/12/2026)
   const semanaInicio = [
@@ -445,52 +433,58 @@ function renderAll() {
 
   // 2. Dinero Neto
   document.getElementById('neto-disponible').textContent = formatARS(dineroNeto);
-  document.getElementById('lista-notas').innerHTML = state.notas.map(n => `
-    <div class="pago-item">
-      <div class="pago-top">
-        <span class="pago-title">${n.titulo}</span>
-        <span class="pago-badge ${n.origen === 'ahorro' ? 'done' : ''}">
-          ${n.origen === 'ahorro' ? 'Con Ahorro' : 'Con Dinero Libre'}
-        </span>
-      </div>
-      <div class="pago-meta">
-        <span>Valor estimado: <strong>${formatARS(n.monto)}</strong></span>
-        <button class="btn-link" onclick="eliminarNota(${n.id})">Quitar</button>
-      </div>
-    </div>
-  `).join('');
+  const listaNotas = document.getElementById('lista-notas');
+  listaNotas.innerHTML = state.notas.length
+    ? state.notas.map(n => `
+        <div class="pago-item">
+          <div class="pago-top">
+            <span class="pago-title">${n.titulo}</span>
+            <span class="pago-badge ${n.origen === 'ahorro' ? 'done' : ''}">
+              ${n.origen === 'ahorro' ? 'Con Ahorro' : 'Con Dinero Libre'}
+            </span>
+          </div>
+          <div class="pago-meta">
+            <span>Valor estimado: <strong>${formatARS(n.monto)}</strong></span>
+            <button class="btn-link" onclick="eliminarNota(${n.id})">Quitar</button>
+          </div>
+        </div>
+      `).join('')
+    : '<p class="muted-note">No tenés notas de ahorro o compras futuras cargadas.</p>';
 
   // 3. Pagos
   document.getElementById('pagos-count-activos').textContent = activos.length;
   document.getElementById('pagos-total-mes').textContent = formatARS(totalComprometido);
   document.getElementById('pagos-count-completos').textContent = completados.length;
 
-  document.getElementById('lista-pagos').innerHTML = state.pagos.map(p => {
-    const isDone = p.actual >= p.total;
-    const faltantes = Math.max(0, p.total - p.actual);
-    const pctCuota = Math.round((p.actual / p.total) * 100);
-    return `
-      <div class="pago-item">
-        <div class="pago-top">
-          <span class="pago-title">${p.nombre} <small class="kpi-sub">(${p.frecuencia})</small></span>
-          <span class="pago-badge ${isDone ? 'done' : ''}">
-            ${String(p.actual).padStart(2,'0')}/${String(p.total).padStart(2,'0')} cuotas
-          </span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill ${isDone ? 'bg-green' : 'bg-orange'}" style="width: ${pctCuota}%"></div>
-        </div>
-        <div class="pago-meta">
-          <span>Importe: <strong>${formatARS(p.monto)}</strong></span>
-          <span>${isDone ? '¡Pagado completo!' : `Faltan ${faltantes} cuotas`}</span>
-        </div>
-        <div class="pago-actions">
-          ${!isDone ? `<button class="chip-btn" onclick="avanzarCuota(${p.id})">+ Pagar 1 cuota</button>` : ''}
-          <button class="chip-btn" onclick="eliminarPago(${p.id})">Eliminar</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+  const listaPagos = document.getElementById('lista-pagos');
+  listaPagos.innerHTML = state.pagos.length
+    ? state.pagos.map(p => {
+        const isDone = p.actual >= p.total;
+        const faltantes = Math.max(0, p.total - p.actual);
+        const pctCuota = Math.round((p.actual / p.total) * 100);
+        return `
+          <div class="pago-item">
+            <div class="pago-top">
+              <span class="pago-title">${p.nombre} <small class="kpi-sub">(${p.frecuencia})</small></span>
+              <span class="pago-badge ${isDone ? 'done' : ''}">
+                ${String(p.actual).padStart(2,'0')}/${String(p.total).padStart(2,'0')} cuotas
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${isDone ? 'bg-green' : 'bg-orange'}" style="width: ${pctCuota}%"></div>
+            </div>
+            <div class="pago-meta">
+              <span>Importe: <strong>${formatARS(p.monto)}</strong></span>
+              <span>${isDone ? '¡Pagado completo!' : `Faltan ${faltantes} cuotas`}</span>
+            </div>
+            <div class="pago-actions">
+              ${!isDone ? `<button class="chip-btn" onclick="avanzarCuota(${p.id})">+ Pagar 1 cuota</button>` : ''}
+              <button class="chip-btn" onclick="eliminarPago(${p.id})">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="card"><p class="muted-note">No tenés pagos ni cuotas registradas. Tocá "+ Nuevo Pago" para empezar.</p></div>';
 
   // 4. Dólar
   const c = state.cotizaciones;
@@ -528,9 +522,12 @@ function renderAll() {
 
   // 6. Usuario
   document.getElementById('user-display-name').textContent = state.userName;
-  document.getElementById('lista-feedback').innerHTML = state.feedback.map(f => `
-    <div class="pago-item"><p style="font-size:0.88rem">${f.texto}</p></div>
-  `).join('');
+  const listaFeedback = document.getElementById('lista-feedback');
+  listaFeedback.innerHTML = state.feedback.length
+    ? state.feedback.map(f => `
+        <div class="pago-item"><p style="font-size:0.88rem">${f.texto}</p></div>
+      `).join('')
+    : '<p class="muted-note">Todavía no anotaste ninguna duda o sugerencia.</p>';
 }
 
 // Iniciar app y buscar cotización actualizada al abrir + cada 5 minutos
