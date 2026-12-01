@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financierito</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="simonfinancieritomodoclaro.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER SUPERIOR -->
+    <header class="topbar">
+      <div class="brand">
+        <div id="logo-slot" class="logo-placeholder" title="Simón - Financierito">
+          <img src="simonfinancieritomodoclaro.png" alt="Logo Simón Financierito" />
+        </div>
+        <div class="brand-text">
+          <h1>Financierito</h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema" title="Cambiar modo claro/oscuro">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL (6 APARTADOS) -->
+    <main class="main-content">
+
+      <!-- 1. INICIO -->
+      <section id="view-inicio" class="view active">
+        <div class="view-header">
+          <h2>Inicio</h2>
+          <span class="date-chip" id="current-month-label">Diciembre 2026</span>
+        </div>
+
+        <!-- Tarjeta Sueldo / Resumen Principal -->
+        <div class="grid-3">
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="dot dot-green"></span>
+              <span class="kpi-label">Sueldo Ingresado</span>
+            </div>
+            <div class="kpi-value text-green" id="home-sueldo">$ 0</div>
+            <button class="btn-link" onclick="openSueldoModal()">+ Editar sueldo</button>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="dot dot-orange"></span>
+              <span class="kpi-label">Total Comprometido</span>
+            </div>
+            <div class="kpi-value text-orange" id="home-comprometido">$ 0</div>
+            <span class="kpi-sub">Cuotas y pagos del mes</span>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="dot dot-blue"></span>
+              <span class="kpi-label">Dinero Neto Libre</span>
+            </div>
+            <div class="kpi-value text-blue" id="home-neto">$ 0</div>
+            <span class="kpi-sub">Disponible para usar</span>
+          </div>
+        </div>
+
+        <!-- Barra de distribución del sueldo -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>Distribución del Sueldo</h3>
+            <span class="badge-soft" id="distribucion-pct">0% comprometido</span>
+          </div>
+          <div class="progress-track lg">
+            <div class="progress-fill bg-orange" id="bar-comprometido" style="width: 0%"></div>
+          </div>
+          <div class="legend-row">
+            <span><i class="dot dot-orange"></i> Pagos / Cuotas</span>
+            <span><i class="dot dot-blue"></i> Dinero Neto Libre</span>
+          </div>
+        </div>
+
+        <!-- Mini Calendario + Mini Resumen de Pagos -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Mini Calendario</h3>
+              <button class="btn-link" onclick="switchView('recordatorios')">Ver todo</button>
+            </div>
+            <div class="mini-week" id="home-mini-calendar">
+              <!-- Se llena por JS -->
+            </div>
+            <p class="muted-note" id="home-next-reminder">Sin vencimientos cercanos registrados.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Mini Resumen de Pagos</h3>
+              <button class="btn-link" onclick="switchView('pagos')">Ir a Pagos</button>
+            </div>
+            <div id="home-mini-pagos" class="mini-list">
+              <!-- Se llena por JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DINERO NETO -->
+      <section id="view-neto" class="view">
+        <div class="view-header">
+          <h2>Dinero Neto</h2>
+          <span class="kpi-sub">Libre disponibilidad</span>
+        </div>
+
+        <div class="card hero-balance">
+          <span class="kpi-label">Dinero Disponible Actual</span>
+          <div class="hero-amount text-blue" id="neto-disponible">$ 0</div>
+          <p class="muted-note">Calculado automáticamente: Sueldo menos pagos activos del mes.</p>
+        </div>
+
+        <!-- Notas del usuario (Ahorros y compras futuras) -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>Notas: Ahorros y Compras Futuras</h3>
+            <button class="btn-primary sm" onclick="toggleForm('form-nota')">+ Agregar</button>
+          </div>
+
+          <form id="form-nota" class="inline-form hidden" onsubmit="addNota(event)">
+            <input type="text" id="nota-titulo" placeholder="Ej: Zapatillas, Auriculares, Ahorro viaje..." required />
+            <input type="number" id="nota-monto" placeholder="Valor estimado ($)" required min="1" />
+            <select id="nota-origen">
+              <option value="libre">Cubrir con Dinero Libre</option>
+              <option value="ahorro">Cubrir con Ahorro Propio</option>
+            </select>
+            <button type="submit" class="btn-primary">Guardar Nota</button>
+          </form>
+
+          <div id="lista-notas" class="stack-list">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PAGOS -->
+      <section id="view-pagos" class="view">
+        <div class="view-header">
+          <h2>Pagos y Cuotas</h2>
+          <button class="btn-primary sm" onclick="toggleForm('form-pago')">+ Nuevo Pago</button>
+        </div>
+
+        <!-- Resumen rápido -->
+        <div class="grid-3">
+          <div class="card mini-stat">
+            <span class="stat-num text-orange" id="pagos-count-activos">0</span>
+            <span class="kpi-label">Activos</span>
+          </div>
+          <div class="card mini-stat">
+            <span class="stat-num text-blue" id="pagos-total-mes">$ 0</span>
+            <span class="kpi-label">Cuota Mensual</span>
+          </div>
+          <div class="card mini-stat">
+            <span class="stat-num text-green" id="pagos-count-completos">0</span>
+            <span class="kpi-label">Finalizados</span>
+          </div>
+        </div>
+
+        <!-- Formulario para agregar deuda/cuota -->
+        <form id="form-pago" class="card inline-form hidden" onsubmit="addPago(event)">
+          <h3>Agregar Compra en Cuotas / Deuda</h3>
+          <div class="form-grid">
+            <input type="text" id="pago-nombre" placeholder="Detalle (Ej: Celu, Adidas, Naranja)" required />
+            <input type="number" id="pago-monto" placeholder="Importe de cada cuota ($)" required min="1" />
+            <input type="number" id="pago-actual" placeholder="Cuotas pagas (Ej: 3)" required min="0" />
+            <input type="number" id="pago-total" placeholder="Total de cuotas (Ej: 12)" required min="1" />
+            <select id="pago-frecuencia">
+              <option value="Mensual">Frecuencia: Mensual</option>
+              <option value="Semanal">Frecuencia: Semanal</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">Registrar Pago</button>
+        </form>
+
+        <!-- Lista detallada de pagos -->
+        <div id="lista-pagos" class="stack-list">
+          <!-- Se llena por JS -->
+        </div>
+      </section>
+
+      <!-- 4. DÓLAR -->
+      <section id="view-dolar" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Dólar en Argentina</h2>
+            <span class="kpi-sub" id="dolar-last-update">Actualizando cotización...</span>
+          </div>
+          <button class="btn-primary sm" onclick="fetchDolarRates(true)">↻ Actualizar</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header-row" style="margin-bottom:4px;">
+              <span class="kpi-label">Dólar Oficial</span>
+              <span class="badge-soft" id="dolar-oficial-trend">Hoy</span>
+            </div>
+            <div class="kpi-value" id="dolar-oficial-val">$ 1.630,00</div>
+            <span class="kpi-sub" id="dolar-oficial-compra">Compra: $ 1.580,00</span>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row" style="margin-bottom:4px;">
+              <span class="kpi-label">Dólar Blue</span>
+              <span class="badge-soft" id="dolar-blue-trend">Hoy</span>
+            </div>
+            <div class="kpi-value text-green" id="dolar-blue-val">$ 1.680,00</div>
+            <span class="kpi-sub" id="dolar-blue-compra">Compra: $ 1.660,00</span>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row" style="margin-bottom:4px;">
+              <span class="kpi-label">Dólar MEP</span>
+              <span class="badge-soft" id="dolar-mep-trend">Hoy</span>
+            </div>
+            <div class="kpi-value text-blue" id="dolar-mep-val">$ 1.658,00</div>
+            <span class="kpi-sub" id="dolar-mep-compra">Compra: $ 1.657,40</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Calculadora Rápida ARS ↔ USD</h3>
+          <div class="form-grid">
+            <input type="number" id="calc-pesos" placeholder="Monto en Pesos ($ ARS)" oninput="convertirDolar()" />
+            <select id="calc-tipo" onchange="convertirDolar()">
+              <option value="blue">Usar Dólar Blue (Venta)</option>
+              <option value="mep">Usar Dólar MEP (Venta)</option>
+              <option value="oficial">Usar Dólar Oficial (Venta)</option>
+            </select>
+          </div>
+          <div class="calc-result">
+            Equivale a: <strong id="calc-resultado" class="text-green">US$ 0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RECORDATORIOS -->
+      <section id="view-recordatorios" class="view">
+        <div class="view-header">
+          <h2>Recordatorios</h2>
+          <button class="btn-primary sm" onclick="openRecordatorioForm()">+ Agendar Fecha</button>
+        </div>
+
+        <!-- Formulario para Agregar / Editar Recordatorio -->
+        <form id="form-recordatorio" class="card inline-form hidden" onsubmit="saveRecordatorio(event)">
+          <h3 id="rec-form-title">Nuevo Recordatorio</h3>
+          <input type="hidden" id="rec-edit-id" value="" />
+          <div class="form-grid">
+            <input type="text" id="rec-titulo" placeholder="Ej: Vence Tarjeta Naranja" required />
+            <input type="date" id="rec-fecha" min="2026-12-01" max="2027-12-31" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" onclick="cancelRecordatorioForm()">Cancelar</button>
+            <button type="submit" class="btn-primary" id="rec-submit-btn">Guardar Recordatorio</button>
+          </div>
+        </form>
+
+        <!-- Calendario Navegable Dic 2026 -> Dic 2027 -->
+        <div class="card">
+          <div class="card-header-row">
+            <button type="button" class="chip-btn" id="cal-prev-btn" onclick="changeCalendarMonth(-1)">◀ Anterior</button>
+            <h3 id="cal-month-title">Diciembre 2026</h3>
+            <button type="button" class="chip-btn" id="cal-next-btn" onclick="changeCalendarMonth(1)">Siguiente ▶</button>
+          </div>
+          <p class="muted-note" style="margin-bottom:10px; text-align:center;">Tocá un día para agendar un recordatorio en esa fecha.</p>
+          <div class="calendar-weekdays">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div class="calendar-grid" id="calendar-days">
+            <!-- Se genera por JS -->
+          </div>
+        </div>
+
+        <!-- Lista Editable de Fechas Agendadas -->
+        <div class="card">
+          <h3>Fechas Agendadas (DÍA/MES/AÑO)</h3>
+          <div id="lista-recordatorios" class="stack-list">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. USUARIO (YO) -->
+      <section id="view-usuario" class="view">
+        <div class="view-header">
+          <h2>Usuario (Yo)</h2>
+          <span class="version-pill">Financierito</span>
+        </div>
+
+        <div class="card profile-card">
+          <div class="avatar-circle" id="user-avatar">👤</div>
+          <div class="profile-info">
+            <h3 id="user-display-name">Usuario Financierito</h3>
+            <p class="muted-note">Cuenta personal de Financierito</p>
+            <button class="btn-link" onclick="editarUsuario()">Editar nombre</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Dudas o Mejoras a Implementar</h3>
+          <p class="muted-note">Anotá ideas, errores o sugerencias para mejorar Financierito.</p>
+          <form class="inline-form" onsubmit="addFeedback(event)">
+            <input type="text" id="feedback-input" placeholder="Ej: Estaría bueno poder exportar a Excel..." required />
+            <button type="submit" class="btn-primary">Guardar Sugerencia</button>
+          </form>
+          <div id="lista-feedback" class="stack-list">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Foro de Dudas y Ayuda</h3>
+          <details class="faq-item">
+            <summary>¿Cómo funciona el cálculo de Dinero Neto?</summary>
+            <p>Ingresás tu sueldo en Inicio y cargás tus compras en cuotas en Pagos. Financierito resta automáticamente las cuotas del mes y te muestra cuánto te queda libre.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Dónde se guardan mis datos?</summary>
+            <p>Los datos se guardan localmente en tu navegador (celular o PC) para que puedas usar Financierito de forma rápida y privada.</p>
+          </details>
+          <button class="btn-danger-outline" onclick="resetDemoData()">Restaurar datos de ejemplo</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BARRA INFERIOR DE 6 ATAJOS (ESTILO APP) -->
+    <nav class="bottom-nav" aria-label="Atajos principales">
+      <button class="nav-item active" data-target="inicio" onclick="switchView('inicio')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Inicio</span>
+      </button>
+      <button class="nav-item" data-target="neto" onclick="switchView('neto')">
+        <span class="nav-icon">💵</span>
+        <span class="nav-label">Dinero Neto</span>
+      </button>
+      <button class="nav-item" data-target="pagos" onclick="switchView('pagos')">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">Pagos</span>
+      </button>
+      <button class="nav-item" data-target="dolar" onclick="switchView('dolar')">
+        <span class="nav-icon">💲</span>
+        <span class="nav-label">Dólar</span>
+      </button>
+      <button class="nav-item" data-target="recordatorios" onclick="switchView('recordatorios')">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Recordat.</span>
+      </button>
+      <button class="nav-item" data-target="usuario" onclick="switchView('usuario')">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Yo</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL RÁPIDO PARA SUELDO -->
+  <div id="modal-sueldo" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Ingresar Sueldo / Ingreso</h3>
+      <p class="muted-note">Financierito distribuirá este monto entre tus pagos activos.</p>
+      <input type="number" id="input-sueldo" placeholder="Ej: 850000" min="0" />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeSueldoModal()">Cancelar</button>
+        <button class="btn-primary" onclick="saveSueldo()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
