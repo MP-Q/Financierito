@@ -12,7 +12,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- HEADER SUPERIOR -->
+    <!-- HEADER SUPERIOR CON LOGO DE SIMÓN Y SWITCH TIPO iOS -->
     <header class="topbar">
       <div class="brand">
         <div id="logo-slot" class="logo-placeholder" title="Simón - Financierito">
@@ -24,88 +24,114 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema" title="Cambiar modo claro/oscuro">
-          <span id="theme-icon">🌙</span>
+        <button id="theme-toggle" class="ios-switch" role="switch" aria-checked="false" aria-label="Cambiar modo claro u oscuro" title="Cambiar tema">
+          <span class="ios-switch-thumb" id="theme-thumb">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
         </button>
       </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL (6 APARTADOS) -->
+    <!-- CONTENIDO PRINCIPAL (8 APARTADOS) -->
     <main class="main-content">
 
       <!-- 1. INICIO -->
       <section id="view-inicio" class="view active">
         <div class="view-header">
           <h2>Inicio</h2>
-          <span class="date-chip" id="current-month-label">Diciembre 2026</span>
+          <span class="badge-soft" id="current-month-label">Diciembre 2026</span>
         </div>
 
-        <!-- Tarjeta Sueldo / Resumen Principal -->
-        <div class="grid-3">
-          <div class="card kpi-card">
-            <div class="kpi-top">
-              <span class="dot dot-green"></span>
-              <span class="kpi-label">Sueldo Ingresado</span>
+        <!-- BANNER AUTOMÁTICO DE INICIO DE MES -->
+        <div id="new-month-banner" class="card banner-new-month hidden">
+          <div class="banner-top">
+            <div>
+              <h3 id="new-month-title">¡Arrancó un nuevo mes!</h3>
+              <p class="muted-note" id="new-month-desc">Tu sueldo se reinició a $ 0 para que cargues el ingreso de este mes. El resumen anterior quedó guardado en Comparar.</p>
             </div>
-            <div class="kpi-value text-green" id="home-sueldo">$ 0</div>
-            <button class="btn-link" onclick="openSueldoModal()">+ Editar sueldo</button>
+            <button class="btn-link" onclick="dismissNewMonthBanner()" title="Cerrar aviso">✕</button>
           </div>
-
-          <div class="card kpi-card">
-            <div class="kpi-top">
-              <span class="dot dot-orange"></span>
-              <span class="kpi-label">Total Comprometido</span>
-            </div>
-            <div class="kpi-value text-orange" id="home-comprometido">$ 0</div>
-            <span class="kpi-sub">Cuotas y pagos del mes</span>
+          <div class="banner-actions">
+            <button class="btn-primary sm" onclick="openSueldoModal()">+ Cargar nuevo sueldo</button>
+            <button id="btn-avanzar-mensuales" class="btn-secondary sm hidden" onclick="avanzarCuotasMensualesMasivo()">+1 cuota a pagos mensuales</button>
           </div>
+        </div>
 
-          <div class="card kpi-card">
-            <div class="kpi-top">
-              <span class="dot dot-blue"></span>
-              <span class="kpi-label">Dinero Neto Libre</span>
+        <!-- TARJETA PROTAGONISTA: SUELDO / BALANCE -->
+        <div class="card hero-card-main">
+          <div class="card-header-row" style="margin-bottom: 6px;">
+            <span class="kpi-label">Sueldo Ingresado del Mes</span>
+            <button class="btn-link" onclick="openSueldoModal()">Editar ›</button>
+          </div>
+          <div class="hero-big-number" id="home-sueldo">$ 0</div>
+          <div class="hero-pills-row">
+            <button class="pill-action green" onclick="openSueldoModal()">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              Cargar Sueldo
+            </button>
+            <button class="pill-action blue" onclick="switchView('pagos'); toggleForm('form-pago')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+              Nuevo Pago
+            </button>
+          </div>
+        </div>
+
+        <!-- BLOQUES CUADRADOS DIRECTOS (2x2 PARA FÁCIL LECTURA) -->
+        <div class="grid-squares">
+          <!-- Dinero Neto Libre -->
+          <div class="card square-card" onclick="switchView('neto')">
+            <div class="square-icon-badge bg-blue-soft text-blue">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
             </div>
-            <div class="kpi-value text-blue" id="home-neto">$ 0</div>
+            <span class="kpi-label">Dinero Neto Libre</span>
+            <div class="square-value text-blue" id="home-neto">$ 0</div>
             <span class="kpi-sub">Disponible para usar</span>
           </div>
-        </div>
 
-        <!-- Barra de distribución del sueldo -->
-        <div class="card">
-          <div class="card-header-row">
-            <h3>Distribución del Sueldo</h3>
-            <span class="badge-soft" id="distribucion-pct">0% comprometido</span>
+          <!-- Pagos Comprometidos -->
+          <div class="card square-card" onclick="switchView('pagos')">
+            <div class="square-icon-badge bg-orange-soft text-orange">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+            </div>
+            <span class="kpi-label">Pagos Comprometidos</span>
+            <div class="square-value text-orange" id="home-comprometido">$ 0</div>
+            <span class="kpi-sub" id="distribucion-pct">0% del sueldo</span>
           </div>
-          <div class="progress-track lg">
-            <div class="progress-fill bg-orange" id="bar-comprometido" style="width: 0%"></div>
-          </div>
-          <div class="legend-row">
-            <span><i class="dot dot-orange"></i> Pagos / Cuotas</span>
-            <span><i class="dot dot-blue"></i> Dinero Neto Libre</span>
-          </div>
-        </div>
 
-        <!-- Mini Calendario + Mini Resumen de Pagos -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header-row">
-              <h3>Mini Calendario</h3>
-              <button class="btn-link" onclick="switchView('recordatorios')">Ver todo</button>
+          <!-- Ahorros (Alcancía) -->
+          <div class="card square-card" onclick="switchView('ahorros')">
+            <div class="square-icon-badge bg-pink-soft text-pink">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+            </div>
+            <span class="kpi-label">Ahorros Guardados</span>
+            <div class="square-value text-green" id="home-ahorros-ars">$ 0</div>
+            <span class="kpi-sub" id="home-ahorros-usd">US$ 0,00 en reserva</span>
+          </div>
+
+          <!-- Mini Calendario Semanal -->
+          <div class="card square-card">
+            <div class="card-header-row" style="margin-bottom: 6px;">
+              <h3 style="font-size: 0.88rem;">Calendario</h3>
+              <button class="btn-link" onclick="switchView('recordatorios')">Ver ›</button>
             </div>
             <div class="mini-week" id="home-mini-calendar">
               <!-- Se llena por JS -->
             </div>
-            <p class="muted-note" id="home-next-reminder">Sin vencimientos cercanos registrados.</p>
+            <p class="muted-note" id="home-next-reminder" style="font-size: 0.75rem;">Sin vencimientos próximos.</p>
           </div>
+        </div>
 
-          <div class="card">
-            <div class="card-header-row">
-              <h3>Mini Resumen de Pagos</h3>
-              <button class="btn-link" onclick="switchView('pagos')">Ir a Pagos</button>
-            </div>
-            <div id="home-mini-pagos" class="mini-list">
-              <!-- Se llena por JS -->
-            </div>
+        <!-- Barra simple de uso del sueldo + resumen rápido de cuotas -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>Uso del Sueldo y Cuotas Activas</h3>
+            <button class="btn-link" onclick="switchView('pagos')">Ver pagos ›</button>
+          </div>
+          <div class="progress-track lg">
+            <div class="progress-fill bg-orange" id="bar-comprometido" style="width: 0%"></div>
+          </div>
+          <div id="home-mini-pagos" class="mini-list" style="margin-top: 10px;">
+            <!-- Se llena por JS -->
           </div>
         </div>
       </section>
@@ -114,29 +140,25 @@
       <section id="view-neto" class="view">
         <div class="view-header">
           <h2>Dinero Neto</h2>
-          <span class="kpi-sub">Libre disponibilidad</span>
+          <span class="badge-soft">Libre disponibilidad</span>
         </div>
 
         <div class="card hero-balance">
           <span class="kpi-label">Dinero Disponible Actual</span>
           <div class="hero-amount text-blue" id="neto-disponible">$ 0</div>
-          <p class="muted-note">Calculado automáticamente: Sueldo menos pagos activos del mes.</p>
+          <p class="muted-note">Tu sueldo menos las cuotas y pagos activos de este mes.</p>
         </div>
 
-        <!-- Notas del usuario (Ahorros y compras futuras) -->
+        <!-- Notas del usuario (Compras futuras) -->
         <div class="card">
           <div class="card-header-row">
-            <h3>Notas: Ahorros y Compras Futuras</h3>
+            <h3>Notas: Compras Futuras</h3>
             <button class="btn-primary sm" onclick="toggleForm('form-nota')">+ Agregar</button>
           </div>
 
           <form id="form-nota" class="inline-form hidden" onsubmit="addNota(event)">
-            <input type="text" id="nota-titulo" placeholder="Ej: Zapatillas, Auriculares, Ahorro viaje..." required />
+            <input type="text" id="nota-titulo" placeholder="Ej: Zapatillas, Auriculares, Regalo..." required />
             <input type="number" id="nota-monto" placeholder="Valor estimado ($)" required min="1" />
-            <select id="nota-origen">
-              <option value="libre">Cubrir con Dinero Libre</option>
-              <option value="ahorro">Cubrir con Ahorro Propio</option>
-            </select>
             <button type="submit" class="btn-primary">Guardar Nota</button>
           </form>
 
@@ -153,7 +175,6 @@
           <button class="btn-primary sm" onclick="toggleForm('form-pago')">+ Nuevo Pago</button>
         </div>
 
-        <!-- Resumen rápido -->
         <div class="grid-3">
           <div class="card mini-stat">
             <span class="stat-num text-orange" id="pagos-count-activos">0</span>
@@ -161,7 +182,7 @@
           </div>
           <div class="card mini-stat">
             <span class="stat-num text-blue" id="pagos-total-mes">$ 0</span>
-            <span class="kpi-label">Cuota Mensual</span>
+            <span class="kpi-label">Total del Mes</span>
           </div>
           <div class="card mini-stat">
             <span class="stat-num text-green" id="pagos-count-completos">0</span>
@@ -169,14 +190,13 @@
           </div>
         </div>
 
-        <!-- Formulario para agregar deuda/cuota -->
         <form id="form-pago" class="card inline-form hidden" onsubmit="addPago(event)">
           <h3>Agregar Compra en Cuotas / Deuda</h3>
           <div class="form-grid">
-            <input type="text" id="pago-nombre" placeholder="Detalle (Ej: Celu, Adidas, Naranja)" required />
+            <input type="text" id="pago-nombre" placeholder="Detalle (Ej: Celu, Zapatillas, Tarjeta)" required />
             <input type="number" id="pago-monto" placeholder="Importe de cada cuota ($)" required min="1" />
-            <input type="number" id="pago-actual" placeholder="Cuotas pagas (Ej: 3)" required min="0" />
-            <input type="number" id="pago-total" placeholder="Total de cuotas (Ej: 12)" required min="1" />
+            <input type="number" id="pago-actual" placeholder="Cuotas ya pagas (Ej: 0)" required min="0" />
+            <input type="number" id="pago-total" placeholder="Total de cuotas (Ej: 6)" required min="1" />
             <select id="pago-frecuencia">
               <option value="Mensual">Frecuencia: Mensual</option>
               <option value="Semanal">Frecuencia: Semanal</option>
@@ -185,17 +205,114 @@
           <button type="submit" class="btn-primary">Registrar Pago</button>
         </form>
 
-        <!-- Lista detallada de pagos -->
         <div id="lista-pagos" class="stack-list">
           <!-- Se llena por JS -->
         </div>
       </section>
 
-      <!-- 4. DÓLAR -->
+      <!-- 4. AHORROS (ALCANCÍA) -->
+      <section id="view-ahorros" class="view">
+        <div class="view-header">
+          <h2>Ahorros</h2>
+          <button class="btn-primary sm" onclick="toggleForm('form-ahorro')">+ Nueva Meta</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="dot dot-green"></span>
+              <span class="kpi-label">Ahorrado en Pesos</span>
+            </div>
+            <div class="kpi-value text-green" id="ahorro-total-ars">$ 0</div>
+            <span class="kpi-sub">Guardado aparte del dinero libre</span>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="dot dot-blue"></span>
+              <span class="kpi-label">Ahorrado en Dólares</span>
+            </div>
+            <div class="kpi-value text-blue" id="ahorro-total-usd">US$ 0,00</div>
+            <span class="kpi-sub">Reserva en moneda extranjera</span>
+          </div>
+        </div>
+
+        <form id="form-ahorro" class="card inline-form hidden" onsubmit="addAhorro(event)">
+          <h3>Crear Meta de Ahorro</h3>
+          <div class="form-grid">
+            <input type="text" id="ahorro-nombre" placeholder="Ej: Fondo emergencia, Moto, Viaje" required />
+            <select id="ahorro-moneda">
+              <option value="ARS">Moneda: Pesos ($ ARS)</option>
+              <option value="USD">Moneda: Dólares (US$)</option>
+            </select>
+            <input type="number" id="ahorro-actual" placeholder="Monto inicial guardado (Ej: 0)" required min="0" step="any" />
+            <input type="number" id="ahorro-objetivo" placeholder="Monto objetivo (Opcional)" min="0" step="any" />
+          </div>
+          <button type="submit" class="btn-primary">Guardar Alcancía</button>
+        </form>
+
+        <div id="lista-ahorros" class="stack-list">
+          <!-- Se llena por JS -->
+        </div>
+      </section>
+
+      <!-- 5. COMPARATIVA MENSUAL -->
+      <section id="view-comparativa" class="view">
+        <div class="view-header">
+          <h2>Comparar Meses</h2>
+          <button class="btn-primary sm" onclick="toggleForm('form-historial-manual')">+ Cargar mes pasado</button>
+        </div>
+
+        <form id="form-historial-manual" class="card inline-form hidden" onsubmit="addHistorialManual(event)">
+          <h3>Registrar Mes Anterior para Comparar</h3>
+          <div class="form-grid">
+            <input type="month" id="hist-mes" required />
+            <input type="number" id="hist-sueldo" placeholder="Sueldo de ese mes ($)" required min="0" />
+            <input type="number" id="hist-comprometido" placeholder="Total gastado/cuotas ($)" required min="0" />
+          </div>
+          <button type="submit" class="btn-primary">Guardar Mes en Historial</button>
+        </form>
+
+        <div class="card">
+          <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+            <h3>Mano a Mano vs. Mes Actual</h3>
+            <select id="comp-select-mes" onchange="renderComparativa()" style="max-width: 210px;">
+              <!-- Se llena por JS -->
+            </select>
+          </div>
+          <div id="comp-mano-a-mano">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h3>Evolución de Dinero por Mes</h3>
+            <span class="badge-soft" id="comp-total-meses">1 mes</span>
+          </div>
+          <div class="legend-row" style="margin-bottom: 12px;">
+            <span><i class="dot dot-green"></i> Sueldo</span>
+            <span><i class="dot dot-orange"></i> Comprometido</span>
+            <span><i class="dot dot-blue"></i> Neto Libre</span>
+          </div>
+          <div id="comp-chart-bars" class="stack-list">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Detalle Mes por Mes</h3>
+          <div id="lista-historial-meses" class="stack-list">
+            <!-- Se llena por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. DÓLAR -->
       <section id="view-dolar" class="view">
         <div class="view-header">
           <div>
-            <h2>Dólar en Argentina</h2>
+            <h2>Dólar Hoy</h2>
             <span class="kpi-sub" id="dolar-last-update">Actualizando cotización...</span>
           </div>
           <button class="btn-primary sm" onclick="fetchDolarRates(true)">↻ Actualizar</button>
@@ -231,7 +348,7 @@
         </div>
 
         <div class="card">
-          <h3>Calculadora Rápida ARS ↔ USD</h3>
+          <h3>Calculadora Rápida Pesos → Dólares</h3>
           <div class="form-grid">
             <input type="number" id="calc-pesos" placeholder="Monto en Pesos ($ ARS)" oninput="convertirDolar()" />
             <select id="calc-tipo" onchange="convertirDolar()">
@@ -246,19 +363,18 @@
         </div>
       </section>
 
-      <!-- 5. RECORDATORIOS -->
+      <!-- 7. RECORDATORIOS -->
       <section id="view-recordatorios" class="view">
         <div class="view-header">
           <h2>Recordatorios</h2>
           <button class="btn-primary sm" onclick="openRecordatorioForm()">+ Agendar Fecha</button>
         </div>
 
-        <!-- Formulario para Agregar / Editar Recordatorio -->
         <form id="form-recordatorio" class="card inline-form hidden" onsubmit="saveRecordatorio(event)">
           <h3 id="rec-form-title">Nuevo Recordatorio</h3>
           <input type="hidden" id="rec-edit-id" value="" />
           <div class="form-grid">
-            <input type="text" id="rec-titulo" placeholder="Ej: Vence Tarjeta Naranja" required />
+            <input type="text" id="rec-titulo" placeholder="Ej: Vence Tarjeta, Pagar Alquiler" required />
             <input type="date" id="rec-fecha" min="2026-12-01" max="2027-12-31" required />
           </div>
           <div class="modal-actions">
@@ -267,14 +383,13 @@
           </div>
         </form>
 
-        <!-- Calendario Navegable Dic 2026 -> Dic 2027 -->
         <div class="card">
           <div class="card-header-row">
             <button type="button" class="chip-btn" id="cal-prev-btn" onclick="changeCalendarMonth(-1)">◀ Anterior</button>
             <h3 id="cal-month-title">Diciembre 2026</h3>
             <button type="button" class="chip-btn" id="cal-next-btn" onclick="changeCalendarMonth(1)">Siguiente ▶</button>
           </div>
-          <p class="muted-note" style="margin-bottom:10px; text-align:center;">Tocá un día para agendar un recordatorio en esa fecha.</p>
+          <p class="muted-note" style="margin-bottom:10px; text-align:center;">Tocá cualquier día para agendar un vencimiento o recordatorio.</p>
           <div class="calendar-weekdays">
             <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
           </div>
@@ -283,36 +398,37 @@
           </div>
         </div>
 
-        <!-- Lista Editable de Fechas Agendadas -->
         <div class="card">
-          <h3>Fechas Agendadas (DÍA/MES/AÑO)</h3>
+          <h3>Fechas Agendadas</h3>
           <div id="lista-recordatorios" class="stack-list">
             <!-- Se llena por JS -->
           </div>
         </div>
       </section>
 
-      <!-- 6. USUARIO (YO) -->
+      <!-- 8. USUARIO (YO) -->
       <section id="view-usuario" class="view">
         <div class="view-header">
-          <h2>Usuario (Yo)</h2>
+          <h2>Mi Perfil</h2>
           <span class="version-pill">Financierito</span>
         </div>
 
         <div class="card profile-card">
-          <div class="avatar-circle" id="user-avatar">👤</div>
+          <div class="avatar-circle" id="user-avatar">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          </div>
           <div class="profile-info">
             <h3 id="user-display-name">Usuario Financierito</h3>
-            <p class="muted-note">Cuenta personal de Financierito</p>
-            <button class="btn-link" onclick="editarUsuario()">Editar nombre</button>
+            <p class="muted-note">Cuenta personal en este dispositivo</p>
+            <button class="btn-link" onclick="editarUsuario()">Cambiar nombre</button>
           </div>
         </div>
 
         <div class="card">
-          <h3>Dudas o Mejoras a Implementar</h3>
-          <p class="muted-note">Anotá ideas, errores o sugerencias para mejorar Financierito.</p>
+          <h3>Ideas o Sugerencias</h3>
+          <p class="muted-note">Anotá qué te gustaría sumar o mejorar en Financierito.</p>
           <form class="inline-form" onsubmit="addFeedback(event)">
-            <input type="text" id="feedback-input" placeholder="Ej: Estaría bueno poder exportar a Excel..." required />
+            <input type="text" id="feedback-input" placeholder="Ej: Agregar categorías de gastos..." required />
             <button type="submit" class="btn-primary">Guardar Sugerencia</button>
           </form>
           <div id="lista-feedback" class="stack-list">
@@ -321,55 +437,71 @@
         </div>
 
         <div class="card">
-          <h3>Foro de Dudas y Ayuda</h3>
+          <h3>Ayuda Rápida</h3>
           <details class="faq-item">
-            <summary>¿Cómo funciona el cálculo de Dinero Neto?</summary>
-            <p>Ingresás tu sueldo en Inicio y cargás tus compras en cuotas en Pagos. Financierito resta automáticamente las cuotas del mes y te muestra cuánto te queda libre.</p>
+            <summary>¿Qué pasa cuando empieza un nuevo mes?</summary>
+            <p>Al cambiar el mes en el calendario, Financierito guarda el resumen del mes anterior en Comparar y reinicia tu sueldo a $ 0 para cargar el nuevo ingreso.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Los Ahorros restan de mi Dinero Neto?</summary>
+            <p>No. Lo que guardás en Ahorros (pesos o dólares) queda separado en tu alcancía sin tocar tu dinero libre del mes.</p>
           </details>
           <details class="faq-item">
             <summary>¿Dónde se guardan mis datos?</summary>
-            <p>Los datos se guardan localmente en tu navegador (celular o PC) para que puedas usar Financierito de forma rápida y privada.</p>
+            <p>Se guardan localmente en tu celular o computadora para que funcione rápido y sin pedir contraseñas.</p>
           </details>
-          <button class="btn-danger-outline" onclick="resetDemoData()">Restaurar datos de ejemplo</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <button class="chip-btn" onclick="simularCambioDeMes()">Cerrar mes actual y abrir nuevo</button>
+            <button class="btn-danger-outline" style="margin-top:0;" onclick="resetDemoData()">Borrar todos mis datos</button>
+          </div>
         </div>
       </section>
 
     </main>
 
-    <!-- BARRA INFERIOR DE 6 ATAJOS (ESTILO APP) -->
-    <nav class="bottom-nav" aria-label="Atajos principales">
-      <button class="nav-item active" data-target="inicio" onclick="switchView('inicio')">
-        <span class="nav-icon">🏠</span>
-        <span class="nav-label">Inicio</span>
-      </button>
-      <button class="nav-item" data-target="neto" onclick="switchView('neto')">
-        <span class="nav-icon">💵</span>
-        <span class="nav-label">Dinero Neto</span>
-      </button>
-      <button class="nav-item" data-target="pagos" onclick="switchView('pagos')">
-        <span class="nav-icon">💳</span>
-        <span class="nav-label">Pagos</span>
-      </button>
-      <button class="nav-item" data-target="dolar" onclick="switchView('dolar')">
-        <span class="nav-icon">💲</span>
-        <span class="nav-label">Dólar</span>
-      </button>
-      <button class="nav-item" data-target="recordatorios" onclick="switchView('recordatorios')">
-        <span class="nav-icon">📅</span>
-        <span class="nav-label">Recordat.</span>
-      </button>
-      <button class="nav-item" data-target="usuario" onclick="switchView('usuario')">
-        <span class="nav-icon">👤</span>
-        <span class="nav-label">Yo</span>
-      </button>
-    </nav>
+    <!-- BARRA FLOTANTE TIPO BURBUJA DE iPHONE / WHATSAPP (8 ÍCONOS LIMPIOS) -->
+    <div class="floating-dock-wrapper">
+      <nav class="floating-pill-nav" aria-label="Menú principal">
+        <button class="nav-bubble active" data-target="inicio" data-color="green" onclick="switchView('inicio')" title="Inicio">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="neto" data-color="blue" onclick="switchView('neto')" title="Dinero Neto">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="pagos" data-color="orange" onclick="switchView('pagos')" title="Pagos y Cuotas">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="ahorros" data-color="pink" onclick="switchView('ahorros')" title="Ahorros">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="comparativa" data-color="indigo" onclick="switchView('comparativa')" title="Comparar Meses">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="dolar" data-color="emerald" onclick="switchView('dolar')" title="Dólar Hoy">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a2.5 2.5 0 0 0-2.5-2h-1a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5h-1a2.5 2.5 0 0 1-2.5-2"/><path d="M12 6v12"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="recordatorios" data-color="amber" onclick="switchView('recordatorios')" title="Recordatorios">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </button>
+
+        <button class="nav-bubble" data-target="usuario" data-color="slate" onclick="switchView('usuario')" title="Mi Perfil">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        </button>
+      </nav>
+    </div>
   </div>
 
   <!-- MODAL RÁPIDO PARA SUELDO -->
   <div id="modal-sueldo" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3>Ingresar Sueldo / Ingreso</h3>
-      <p class="muted-note">Financierito distribuirá este monto entre tus pagos activos.</p>
+      <h3 id="modal-sueldo-title">Ingresar Sueldo / Ingreso</h3>
+      <p class="muted-note" id="modal-sueldo-desc">Financierito distribuirá este monto entre tus pagos activos del mes.</p>
       <input type="number" id="input-sueldo" placeholder="Ej: 850000" min="0" />
       <div class="modal-actions">
         <button class="btn-secondary" onclick="closeSueldoModal()">Cancelar</button>
