@@ -1,0 +1,25 @@
+{
+  "name": "Financierito",
+  "short_name": "Financierito",
+  "description": "Organizador personal de sueldo, cuotas, ahorros y recordatorios",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090e1a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./simonfinancieritomodoclaro.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./simonfinancieritomodoclaro.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
